@@ -1,0 +1,6 @@
+{
+  "name": "VitroX",
+  "description": "Liquid Glass video player inspired by mpvEx with gesture controls, Media3 playback, and full Android TV D-pad support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
