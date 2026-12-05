@@ -20,60 +20,8 @@ class MediaRepository(
     val allVideos: Flow<List<VideoItemEntity>> = videoDao.observeAllVideos()
     val watchHistory: Flow<List<VideoItemEntity>> = videoDao.observeHistory()
 
-    suspend fun seedCuratedOpenStreamsIfEmpty() = withContext(Dispatchers.IO) {
-        if (videoDao.countAll() > 0) return@withContext
-        val now = System.currentTimeMillis()
-        val curated = listOf(
-            VideoItemEntity(
-                title = "Big Buck Bunny",
-                subtitle = "Blender Open Movie • 1080p MP4 Stream",
-                uri = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                sourceType = VideoSourceType.CURATED,
-                folderName = "Open Cinema",
-                durationMs = 596_000L,
-                addedAt = now - 1000L,
-                resolutionLabel = "1080p",
-                codecLabel = "H.264",
-                artworkKey = "hero"
-            ),
-            VideoItemEntity(
-                title = "Tears of Steel",
-                subtitle = "Blender Foundation Sci-Fi • 1080p Stream",
-                uri = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-                sourceType = VideoSourceType.CURATED,
-                folderName = "Open Cinema",
-                durationMs = 734_000L,
-                addedAt = now - 2000L,
-                resolutionLabel = "1080p",
-                codecLabel = "H.264",
-                artworkKey = "scifi"
-            ),
-            VideoItemEntity(
-                title = "Sintel",
-                subtitle = "Blender Open Fantasy Short • HD Stream",
-                uri = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-                sourceType = VideoSourceType.CURATED,
-                folderName = "Open Cinema",
-                durationMs = 888_000L,
-                addedAt = now - 3000L,
-                resolutionLabel = "720p",
-                codecLabel = "H.264",
-                artworkKey = "nature"
-            ),
-            VideoItemEntity(
-                title = "Elephants Dream",
-                subtitle = "Blender Open Cinema Classic • HD Stream",
-                uri = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-                sourceType = VideoSourceType.CURATED,
-                folderName = "Open Cinema",
-                durationMs = 653_000L,
-                addedAt = now - 4000L,
-                resolutionLabel = "720p",
-                codecLabel = "H.264",
-                artworkKey = "scifi"
-            )
-        )
-        curated.forEach { videoDao.insertIgnore(it) }
+    suspend fun clearCuratedVideos() = withContext(Dispatchers.IO) {
+        videoDao.deleteCuratedVideos()
     }
 
     suspend fun importLocalVideoUri(uri: Uri, folderName: String = "Local Device"): VideoItemEntity =

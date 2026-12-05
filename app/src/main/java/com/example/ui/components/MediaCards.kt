@@ -301,6 +301,123 @@ fun FeaturedHeroBannerCard(
 }
 
 @Composable
+fun EmptyLibraryHeroCard(
+    onOpenLocalClick: () -> Unit,
+    onImportFolderClick: () -> Unit,
+    onOpenUrlClick: () -> Unit,
+    isTvLayout: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val style = LocalLiquidGlassStyle.current
+    val bannerHeight = if (isTvLayout) 280.dp else 224.dp
+
+    LiquidGlassSurface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(bannerHeight)
+            .testTag("empty_library_hero_card"),
+        shape = RoundedCornerShape(30.dp),
+        highlighted = true
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.img_hero_cinema_1796414932612),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                ObsidianVoid.copy(alpha = 0.90f),
+                                ObsidianVoid.copy(alpha = 0.68f),
+                                ObsidianVoid.copy(alpha = 0.32f)
+                            )
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth(if (isTvLayout) 0.76f else 1f)
+                    .padding(if (isTvLayout) 28.dp else 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                GlassMetaBadge(text = "VITROX LIQUID GLASS PLAYER", accent = true)
+                Text(
+                    text = "Your Cinema, Ready",
+                    style = if (isTvLayout) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Open a video from your device, import a folder, or stream any HLS, DASH, MP4, or MKV URL.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LiquidGlassPillButton(
+                        onClick = onOpenLocalClick,
+                        accent = true,
+                        modifier = Modifier.testTag("empty_hero_open_video_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.VideoFile,
+                            contentDescription = null,
+                            tint = style.palette.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.action_pick_video),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    LiquidGlassPillButton(
+                        onClick = onOpenUrlClick,
+                        modifier = Modifier.testTag("empty_hero_open_url_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Link,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.action_add_stream),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    if (isTvLayout) {
+                        LiquidGlassPillButton(
+                            onClick = onImportFolderClick,
+                            modifier = Modifier.testTag("empty_hero_import_folder_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FolderOpen,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.action_pick_folder),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun LiquidVideoPosterCard(
     video: VideoItemEntity,
     onClick: () -> Unit,
@@ -554,7 +671,7 @@ fun LiquidVideoListRow(
                     iconSize = 20.dp,
                     highlighted = video.isFavorite
                 )
-                if (onDelete != null && video.sourceType != VideoSourceType.CURATED) {
+                if (onDelete != null) {
                     LiquidGlassIconButton(
                         icon = Icons.Rounded.DeleteOutline,
                         contentDescription = stringResource(R.string.cd_delete),
@@ -662,19 +779,6 @@ fun AddStreamGlassDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("stream_title_input")
-                )
-
-                // Quick-fill HLS test stream chip for convenience
-                LiquidGlassChip(
-                    label = "Fill Sample HLS Stream",
-                    selected = false,
-                    onClick = {
-                        urlInput = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
-                        titleInput = "HLS Multi-Track Test"
-                        showError = false
-                    },
-                    leadingIcon = Icons.Rounded.Stream,
-                    modifier = Modifier.testTag("fill_sample_hls_button")
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))

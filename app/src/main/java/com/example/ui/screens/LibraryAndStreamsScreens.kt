@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.VideoItemEntity
 import com.example.ui.VitroUiState
+import com.example.ui.components.EmptyLibraryHeroCard
 import com.example.ui.components.FeaturedHeroBannerCard
 import com.example.ui.components.LiquidGlassChip
 import com.example.ui.components.LiquidGlassIconButton
@@ -72,7 +73,7 @@ fun LibraryScreen(
     val horizontalPad = if (isTvLayout) 36.dp else 18.dp
     val heroVideo = uiState.continueWatching.firstOrNull()
         ?: uiState.localVideos.firstOrNull()
-        ?: uiState.curatedVideos.firstOrNull()
+        ?: uiState.streamVideos.firstOrNull()
 
     LazyColumn(
         modifier = modifier
@@ -195,17 +196,27 @@ fun LibraryScreen(
             }
         }
 
-        // Featured Hero Banner
-        if (heroVideo != null && uiState.searchQuery.isBlank()) {
+        // Hero Banner (Active Video or Clean Liquid Glass Welcome Banner)
+        if (uiState.searchQuery.isBlank()) {
             item {
-                FeaturedHeroBannerCard(
-                    video = heroVideo,
-                    onPlayClick = { onPlayVideo(heroVideo, uiState.allVideos) },
-                    onOpenLocalClick = onPickLocalVideo,
-                    onOpenUrlClick = onOpenStreamDialog,
-                    isTvLayout = isTvLayout,
-                    modifier = Modifier.padding(horizontal = horizontalPad)
-                )
+                if (heroVideo != null) {
+                    FeaturedHeroBannerCard(
+                        video = heroVideo,
+                        onPlayClick = { onPlayVideo(heroVideo, uiState.allVideos) },
+                        onOpenLocalClick = onPickLocalVideo,
+                        onOpenUrlClick = onOpenStreamDialog,
+                        isTvLayout = isTvLayout,
+                        modifier = Modifier.padding(horizontal = horizontalPad)
+                    )
+                } else {
+                    EmptyLibraryHeroCard(
+                        onOpenLocalClick = onPickLocalVideo,
+                        onImportFolderClick = onImportFolder,
+                        onOpenUrlClick = onOpenStreamDialog,
+                        isTvLayout = isTvLayout,
+                        modifier = Modifier.padding(horizontal = horizontalPad)
+                    )
+                }
             }
         }
 
@@ -314,31 +325,6 @@ fun LibraryScreen(
             }
         }
 
-        // Featured Open-Source Cinema Streams (Playable immediately!)
-        if (uiState.curatedVideos.isNotEmpty()) {
-            item {
-                SectionHeader(
-                    title = stringResource(R.string.section_featured_streams),
-                    icon = Icons.Rounded.Stream,
-                    trailingLabel = "HD Ready",
-                    modifier = Modifier.padding(horizontal = horizontalPad)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = horizontalPad),
-                    horizontalArrangement = Arrangement.spacedBy(if (isTvLayout) 20.dp else 14.dp)
-                ) {
-                    items(uiState.curatedVideos, key = { "cur_${it.id}" }) { video ->
-                        LiquidVideoPosterCard(
-                            video = video,
-                            onClick = { onPlayVideo(video, uiState.curatedVideos) },
-                            cardWidth = if (isTvLayout) 295.dp else 250.dp
-                        )
-                    }
-                }
-            }
-        }
-
         // User Saved Network Streams
         if (uiState.streamVideos.isNotEmpty()) {
             item {
@@ -393,9 +379,8 @@ fun StreamsScreen(
 ) {
     val style = LocalLiquidGlassStyle.current
     var favoritesOnly by remember { mutableStateOf(false) }
-    val allStreams = remember(uiState.streamVideos, uiState.curatedVideos, favoritesOnly) {
-        val merged = uiState.streamVideos + uiState.curatedVideos
-        if (favoritesOnly) merged.filter { it.isFavorite } else merged
+    val allStreams = remember(uiState.streamVideos, favoritesOnly) {
+        if (favoritesOnly) uiState.streamVideos.filter { it.isFavorite } else uiState.streamVideos
     }
     val horizontalPad = if (isTvLayout) 36.dp else 18.dp
 
@@ -468,7 +453,11 @@ fun StreamsScreen(
                     contentPadding = PaddingValues(24.dp)
                 ) {
                     Text(
-                        text = if (favoritesOnly) "Tap the heart on any stream to pin it here." else "No streams yet.",
+                        text = if (favoritesOnly) {
+                            "Tap the heart on any saved stream to pin it here."
+                        } else {
+                            "No network streams added yet. Tap Open URL to play an HLS, DASH, MP4, or MKV stream."
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

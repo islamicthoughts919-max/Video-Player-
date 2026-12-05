@@ -64,4 +64,7 @@ interface VideoDao {
 
     @Query("DELETE FROM video_items WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM video_items WHERE sourceType = 'CURATED'")
+    suspend fun deleteCuratedVideos()
 }

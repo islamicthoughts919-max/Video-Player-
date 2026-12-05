@@ -34,7 +34,6 @@ data class VitroUiState(
     val continueWatching: List<VideoItemEntity> = emptyList(),
     val localVideos: List<VideoItemEntity> = emptyList(),
     val streamVideos: List<VideoItemEntity> = emptyList(),
-    val curatedVideos: List<VideoItemEntity> = emptyList(),
     val historyVideos: List<VideoItemEntity> = emptyList(),
     val activePlaybackVideo: VideoItemEntity? = null,
     val activePlaylist: List<VideoItemEntity> = emptyList(),
@@ -100,7 +99,6 @@ class VitroViewModel(application: Application) : AndroidViewModel(application) {
             continueWatching = continueList,
             localVideos = filtered.filter { it.sourceType == VideoSourceType.LOCAL },
             streamVideos = filtered.filter { it.sourceType == VideoSourceType.STREAM },
-            curatedVideos = filtered.filter { it.sourceType == VideoSourceType.CURATED },
             historyVideos = history,
             activePlaybackVideo = updatedActive,
             activePlaylist = nav.playlist.ifEmpty { all },
@@ -115,7 +113,7 @@ class VitroViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            mediaRepository.seedCuratedOpenStreamsIfEmpty()
+            mediaRepository.clearCuratedVideos()
         }
     }
 
